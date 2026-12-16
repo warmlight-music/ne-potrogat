@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Что не потрогать, не купить</title>
+<style>
+  :root{
+    --bg:#07060a;
+    --bg2:#141020;
+    --card:#1b1726;
+    --accent:#c9a54b;
+    --accent2:#8a6d2a;
+    --text:#f2efe8;
+    --muted:#9a92a8;
+    --glow:rgba(201,165,75,.3);
+  }
+
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(circle at 50% 0%, var(--bg2) 0%, var(--bg) 70%);
+    color:var(--text); min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; padding:24px 16px 48px; gap:24px;
+    width: 100%; max-width: 100vw; overflow-x: hidden;
+    -webkit-user-select: none; user-select: none; line-height: 1.5;
+  }
+
+  .back-to-main {
+    position: fixed; top: 20px; left: 20px;
+    background-color: #141018; color: #d4af37;
+    padding: 10px 20px; border-radius: 30px;
+    text-decoration: none; font-family: 'Georgia', serif; font-size: 14px;
+    border: 1px solid #4a3b2f;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    transition: all 0.3s ease; z-index: 9999;
+  }
+  .back-to-main:hover {
+    background-color: #d4af37; color: #141018;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212,175,55,.4);
+  }
+
+  @media (max-width: 768px) {
+    .back-to-main { top: 20px; left: 10px; padding: 8px 15px; font-size: 12px; }
+  }
+
+  .album { text-align:center; display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; max-width:600px; }
+  .album__cover { width:min(280px,72vw); aspect-ratio:1/1; border-radius:4px; object-fit:cover; box-shadow:0 20px 50px rgba(0,0,0,.8); border:1px solid rgba(201,165,75,.3); pointer-events:none; background:var(--card); }
+  .album__title { font-size:clamp(24px,5vw,40px); font-weight:900; letter-spacing:-.02em; color:#fff; text-transform:uppercase; line-height:1.1; }
+  .album__sub { color:var(--accent); font-size:14px; font-weight:600; letter-spacing:3px; text-transform:uppercase; font-family:system-ui,sans-serif; }
+
+  .album__announce {
+    max-width: 540px;
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.6;
+    margin: 10px 0;
+    padding: 15px 20px;
+    border-top: 1px solid rgba(201,165,75,.2);
+    border-bottom: 1px solid rgba(201,165,75,.2);
+    text-align: center;
+  }
+
+  .carousel {
+    width:100%; max-width:960px; display:flex; gap:20px; overflow-x:auto;
+    padding:10px 8px 20px; scroll-snap-type:x mandatory;
+    scrollbar-width:thin; scrollbar-color:var(--accent) transparent;
+  }
+  .carousel::-webkit-scrollbar { height:6px; }
+  .carousel::-webkit-scrollbar-thumb { background:var(--accent); border-radius:2px; }
+
+  .track {
+    flex:0 0 auto; width:200px; scroll-snap-align:center;
+    background:var(--card); border-radius:4px; padding:10px;
+    cursor:pointer; transition:transform .2s, box-shadow .2s;
+    border:1px solid rgba(255,255,255,.05); text-align:left;
+    display:flex; flex-direction:column;
+  }
+  .track:hover { transform:translateY(-5px); box-shadow:0 10px 25px var(--glow); border-color:rgba(201,165,75,.3); }
+  .track.active { border:2px solid var(--accent); box-shadow:0 0 15px var(--glow); }
+
+  .track__cover { width:100%; aspect-ratio:1/1; border-radius:2px; object-fit:cover; display:block; margin-bottom:12px; background:var(--bg2); pointer-events:none; flex-shrink:0; }
+  .track__num { font-size:11px; color:var(--accent); font-weight:800; letter-spacing:.1em; margin-bottom:6px; font-family:system-ui,sans-serif; }
+  .track__name { font-size:15px; font-weight:800; margin-bottom:2px; line-height:1.2; color:#fff; }
+  .track__artist { font-size:12px; color:var(--accent); font-weight:600; margin-bottom:4px; text-transform:uppercase; letter-spacing:1px; font-family:system-ui,sans-serif; }
+  .track__desc { font-size:12px; color:var(--muted); line-height:1.4; flex-grow:1; font-style:italic; }
+
+  .player {
+    width:100%; max-width:600px; background:var(--card); border-radius:8px;
+    padding:20px; display:flex; flex-direction:column; gap:16px;
+    box-shadow:0 15px 50px rgba(0,0,0,.8);
+    border:1px solid rgba(201,165,75,.15);
+    position:sticky; bottom:10px; z-index:10;
+  }
+  .player__now { display:flex; align-items:center; gap:16px; }
+  .player__cover { width:70px; height:70px; border-radius:4px; object-fit:cover; background:var(--bg2); border:1px solid var(--accent); pointer-events:none; }
+  .player__info { overflow:hidden; flex:1; }
+  .player__title { font-weight:800; font-size:16px; line-height:1.25; margin-bottom:2px; color:#fff; }
+  .player__artist { color:var(--accent); font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:1px; font-family:system-ui,sans-serif; }
+  .player audio { width:100%; outline:none; }
+
+  .player__nav { display:flex; justify-content:center; gap:16px; }
+  .player__nav button {
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none; color:#07060a; padding:12px 24px; border-radius:4px;
+    font-weight:900; font-size:14px; cursor:pointer;
+    transition:filter .3s; text-transform:uppercase; letter-spacing:1px;
+    font-family:system-ui,sans-serif;
+  }
+  .player__nav button:hover { filter:brightness(1.2); }
+</style>
+</head>
+<body>
+
+<a href="https://warmlight-music.github.io/my-music/" class="back-to-main">
+  ← Вернуться
+</a>
+
+<section class="album">
+  <img class="album__cover" id="albumCover" src="cover.jpg" alt="Album Cover">
+  <h1 class="album__title">Что не потрогать, не купить</h1>
+  <p class="album__sub">Альбом · 6 треков</p>
+
+  <p class="album__announce">
+    Шесть песен о том, что нельзя взять в руки, но без чего нельзя жить.
+    Совесть, ум и разум, честь и достоинство, душа, доброта и нежность — и ложь,
+    которая рушит всё. Тёплая аналоговая эстетика, живые инструменты,
+    честные тексты.
+  </p>
+</section>
+
+<div class="carousel" id="carousel"></div>
+
+<div class="player">
+  <div class="player__now">
+    <img class="player__cover" id="playerCover" src="cover.jpg" alt="Cover">
+    <div class="player__info">
+      <div class="player__title" id="playerTitle">Выбери трек</div>
+      <div class="player__artist" id="playerArtist">Что не потрогать, не купить</div>
+    </div>
+  </div>
+  <audio id="audio" controls controlslist="nodownload" preload="metadata"></audio>
+  <div class="player__nav">
+    <button id="prevBtn">⏮ Пред</button>
+    <button id="nextBtn">След ⏭</button>
+  </div>
+</div>
+
+<script>
+  const album = {
+    title: "Что не потрогать, не купить",
+    cover: "cover.jpg",
+    tracks: [
+      { id: 1, name: "Совесть",             artist: "Внутренний компас" },
+      { id: 2, name: "Ум и Разум",          artist: "Вода и свеча" },
+      { id: 3, name: "Честь и достоинство", artist: "Стержень и щит" },
+      { id: 4, name: "Душа",                artist: "Дом и свет" },
+      { id: 5, name: "Доброта и Нежность",  artist: "Цветущий сад" },
+      { id: 6, name: "Ложь",                artist: "То, что рушит всё" }
+    ]
+  };
+
+  let currentTrack = -1;
+
+  const carousel     = document.getElementById('carousel');
+  const audio        = document.getElementById('audio');
+  const playerCover  = document.getElementById('playerCover');
+  const playerTitle  = document.getElementById('playerTitle');
+  const playerArtist = document.getElementById('playerArtist');
+
+  const pad = (n) => String(n).padStart(2,'0');
+  const coverPath = (id) => `covers/${pad(id)}.jpg`;
+  const songPath  = (id) => `ru${pad(id)}.mp3`;
+
+  function renderCarousel(){
+    carousel.innerHTML = '';
+    album.tracks.forEach((t, i) => {
+      const el = document.createElement('div');
+      el.className = 'track' + (i === currentTrack ? ' active' : '');
+      el.dataset.index = i;
+      el.innerHTML = `
+        <img class="track__cover" src="${coverPath(t.id)}" alt="${t.name}">
+        <div class="track__num">TRACK #${t.id}</div>
+        <div class="track__name">${t.name}</div>
+        <div class="track__artist">${t.artist}</div>
+      `;
+      el.addEventListener('click', () => play(i));
+      carousel.appendChild(el);
+    });
+  }
+
+  function play(i){
+    if (i < 0) i = album.tracks.length - 1;
+    if (i >= album.tracks.length) i = 0;
+
+    currentTrack = i;
+    const t = album.tracks[i];
+
+    playerCover.src = coverPath(t.id);
+    playerTitle.textContent = t.name;
+    playerArtist.textContent = t.artist;
+
+    [...carousel.querySelectorAll('.track')].forEach((el, idx) =>
+      el.classList.toggle('active', idx === i)
+    );
+    carousel.children[i]?.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+
+    audio.src = songPath(t.id);
+    audio.play().catch(()=>{});
+  }
+
+  document.getElementById('prevBtn').onclick = () => play(currentTrack - 1);
+  document.getElementById('nextBtn').onclick = () => play(currentTrack + 1);
+  audio.addEventListener('ended', () => play(currentTrack + 1));
+
+  renderCarousel();
+</script>
+</body>
+</html>
